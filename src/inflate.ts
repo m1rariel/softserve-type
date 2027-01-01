@@ -31,7 +31,8 @@ export function inflate(char: string) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = n
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  ctx.font = '200px Sculpture'
+  // WebKit may ignore variable axes in canvas text. Use the pinned six-glyph subset.
+  ctx.font = '900 200px Parade'
   const m = ctx.measureText(char)
   const scale =
     (n - 16) /

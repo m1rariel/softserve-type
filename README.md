@@ -32,7 +32,9 @@ Rendering stops when the canvas leaves the viewport. Reduced motion disables dri
 
 ## Assets
 
-The mark, geometry and shaders were made for this project. All three fonts were obtained from the Google Fonts repository under the SIL Open Font License 1.1. The TTF files were renamed for local use without changing their contents.
+The mark, geometry and shaders were made for this project. The three source fonts come from the Google Fonts repository under the SIL Open Font License 1.1. The tester and ZIP use the original variable Fraunces file.
+
+For consistent canvas outlines across browsers, the 3D scene uses [Softserve Parade Black](public/fonts/SoftserveParade-Black.ttf), a static six-glyph subset of Fraunces (`&aSg8?`). It was instantiated with fontTools at `wght=900 SOFT=100 opsz=48 WONK=1`, renamed and distributed under the [same OFL](public/fonts/fraunces-OFL.txt).
 
 | Font | Use | Source | License |
 | --- | --- | --- | --- |

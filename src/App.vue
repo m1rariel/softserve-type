@@ -17,11 +17,24 @@ const active = ref(0)
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 let scene: ReturnType<typeof import('./scene').createScene> | undefined
 let disposed = false
-let touchStart: number | null = null
+let swipeOwner: { id: number; x: number } | null = null
+function startSwipe(e: PointerEvent) {
+  if (e.pointerType !== 'touch' || swipeOwner || !e.isPrimary) return
+  swipeOwner = { id: e.pointerId, x: e.clientX }
+}
 function swipe(e: PointerEvent) {
-  if (touchStart !== null && Math.abs(e.clientX - touchStart) > 55)
-    select(active.value + (e.clientX < touchStart ? 1 : -1))
-  touchStart = null
+  if (swipeOwner?.id !== e.pointerId) return
+  const distance = e.clientX - swipeOwner.x
+  swipeOwner = null
+  if (Math.abs(distance) > 55) select(active.value - Math.sign(distance))
+}
+function cancelSwipe(e: PointerEvent) {
+  if (swipeOwner?.id !== e.pointerId) return
+  swipeOwner = null
+  scene?.point(0, 0)
+}
+function resetTilt(e: PointerEvent) {
+  if (!swipeOwner && e.isPrimary) scene?.point(0, 0)
 }
 let lastScrollIndex = 0
 const ribbon = ref<HTMLElement>()
@@ -53,6 +66,7 @@ function select(i: number) {
   active.value = (i + chars.length) % chars.length
 }
 function move(e: PointerEvent) {
+  if (!e.isPrimary || (swipeOwner && swipeOwner.id !== e.pointerId)) return
   const bounds = canvas.value!.getBoundingClientRect()
   scene?.point(
     Math.max(-1, Math.min(1, ((e.clientX - bounds.left) / bounds.width) * 2 - 1)),
@@ -73,7 +87,7 @@ onMounted(async () => {
     if (!surface.getContext('webgl2', { alpha: true, antialias: true })) return
     const [{ createScene }] = await Promise.all([
       import('./scene'),
-      document.fonts.load('200px Sculpture'),
+      document.fonts.load('900 200px Parade', chars.join('')),
     ])
     if (disposed) return
     scene = createScene(surface, chars, active.value, motion)
@@ -124,10 +138,6 @@ function switchGroup(i: number) {
   group.value = i
   selected.value = groups[i][1][0]
 }
-function cancelSwipe() {
-  touchStart = null
-  scene?.point(0, 0)
-}
 </script>
 
 <template>
@@ -142,8 +152,8 @@ function cancelSwipe() {
       <div
         class="pin"
         @pointermove="move"
-        @pointerleave="scene?.point(0, 0)"
-        @pointerup="scene?.point(0, 0)"
+        @pointerleave="resetTilt"
+        @pointerup="resetTilt"
       >
         <header>
           <a class="brand" href="#parade"><img src="/mark.svg" alt="" />Softserve<sup>™</sup></a>
@@ -168,8 +178,9 @@ function cancelSwipe() {
             <div v-if="!ready" class="flat">{{ chars[active] }}</div>
             <canvas
               ref="canvas"
-              @pointerdown="(e) => (touchStart = e.pointerType === 'touch' ? e.clientX : null)"
+              @pointerdown="startSwipe"
               @pointercancel="cancelSwipe"
+              @lostpointercapture="cancelSwipe"
               @pointerup="swipe"
               @webglcontextlost.prevent="ready = false"
               @webglcontextrestored="ready = true"

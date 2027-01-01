@@ -16,6 +16,12 @@
   font-display: swap;
 }
 @font-face {
+  font-family: Parade;
+  src: url(/fonts/SoftserveParade-Black.ttf);
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
   font-family: Sculpture;
   src: url(/fonts/Fraunces.ttf);
   font-variation-settings:
