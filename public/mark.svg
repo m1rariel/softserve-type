@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#baff20">
+<path id="s" d="M32 32Q19 26 24 8C26 -2 44 -1 40 10Q33 20 32 32"/>
+<use href="#s" transform="rotate(45 32 32)"/>
+<use href="#s" transform="rotate(90 32 32)"/>
+<use href="#s" transform="rotate(135 32 32)"/>
+<use href="#s" transform="rotate(180 32 32)"/>
+<use href="#s" transform="rotate(225 32 32)"/>
+<use href="#s" transform="rotate(270 32 32)"/>
+<use href="#s" transform="rotate(315 32 32)"/>
+<circle cx="32" cy="32" r="8"/>
+</svg>
